@@ -1,0 +1,13 @@
+# Member 1 - Commit 1: set up Maven JavaFX project and game config
+target/
+out/
+bin/
+build/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+leaderboard.txt
