@@ -56,40 +56,45 @@ All Java files are under `src/main/java/com/racing/`. Every member makes **exact
 - Use the exact commit message from the table.
 - Always run `git pull --rebase` before `git push`.
 - Push in the order of the table below, so the project compiles after every push.
+- Members who are not comfortable with git commands can upload on the GitHub website:
+  **Add file > Upload files**, drag the whole `src` folder of the commit, use the exact commit message,
+  and choose **Commit directly to the main branch**.
 
 ---
 
 ## 4. Commit order (who pushes first)
 
-**Member 1 pushes first** (steps 1 and 2), because every other class extends `GameObject` or uses `GameConfig`.
-**Member 6 pushes last** (steps 26 to 30), because the screens use everybody's classes.
+Each member pushes all of their commits in one go, one member after the other.
+The member order follows the dependencies, so the project compiles after every single commit:
+vehicles first, then track objects (they act on vehicles), then the track (it places the track objects),
+then the race rules (they use the track), then the rest of the core and the popup, and the screens last.
 
 | Step | Member | Commit | Commit message |
 |---|---|---|---|
 | 1 | Member 1 | 1 | `set up Maven JavaFX project and game config` |
 | 2 | Member 1 | 2 | `add GameObject base class` |
 | 3 | Member 2 | 1 | `add abstract Vehicle class with private stats` |
-| 4 | Member 3 | 1 | `add InputHandler to track pressed keys` |
-| 5 | Member 4 | 1 | `add Track with road shape and off-track detection` |
-| 6 | Member 5 | 1 | `add abstract TrackObject base class` |
-| 7 | Member 1 | 3 | `add GameLoop and TimeFormatter` |
-| 8 | Member 2 | 2 | `add driving physics with heading and steering` |
-| 9 | Member 3 | 2 | `add ControlScheme and PlayerController` |
-| 10 | Member 4 | 2 | `add checkpoints, finish line and start positions` |
-| 11 | Member 2 | 3 | `add boosts, oil, obstacle reactions and the update loop` |
-| 12 | Member 5 | 2 | `add Obstacle and Cone` |
-| 13 | Member 3 | 3 | `add Player with lap counter and checkpoint index` |
-| 14 | Member 2 | 4 | `add SportsCar, Truck and Bike with VehicleType` |
-| 15 | Member 5 | 3 | `add Rock and Barrel obstacles` |
-| 16 | Member 5 | 4 | `add Boost pad and OilSpill` |
-| 17 | Member 4 | 3 | `place obstacles, boosts and oil spills on the track` |
-| 18 | Member 1 | 4 | `add SceneManager and RaceSetup` |
-| 19 | Member 4 | 4 | `add CollisionDetector` |
-| 20 | Member 3 | 4 | `add RaceManager with countdown and vehicle updates` |
-| 21 | Member 2 | 5 | `add VehicleRenderer to draw and rotate vehicles` |
-| 22 | Member 5 | 5 | `add TrackObjectRenderer` |
-| 23 | Member 3 | 5 | `add lap counting with checkpoints and the winner` |
-| 24 | Member 4 | 5 | `add TrackRenderer with debug view for checkpoints` |
+| 4 | Member 2 | 2 | `add driving physics with heading and steering` |
+| 5 | Member 2 | 3 | `add boosts, oil, obstacle reactions and the update loop` |
+| 6 | Member 2 | 4 | `add SportsCar, Truck and Bike with VehicleType` |
+| 7 | Member 2 | 5 | `add VehicleRenderer to draw and rotate vehicles` |
+| 8 | Member 5 | 1 | `add abstract TrackObject base class` |
+| 9 | Member 5 | 2 | `add Obstacle and Cone` |
+| 10 | Member 5 | 3 | `add Rock and Barrel obstacles` |
+| 11 | Member 5 | 4 | `add Boost pad and OilSpill` |
+| 12 | Member 5 | 5 | `add TrackObjectRenderer` |
+| 13 | Member 4 | 1 | `add Track with road shape and off-track detection` |
+| 14 | Member 4 | 2 | `add checkpoints, finish line and start positions` |
+| 15 | Member 4 | 3 | `place obstacles, boosts and oil spills on the track` |
+| 16 | Member 4 | 4 | `add CollisionDetector` |
+| 17 | Member 4 | 5 | `add TrackRenderer with debug view for checkpoints` |
+| 18 | Member 3 | 1 | `add InputHandler to track pressed keys` |
+| 19 | Member 3 | 2 | `add ControlScheme and PlayerController` |
+| 20 | Member 3 | 3 | `add Player with lap counter and checkpoint index` |
+| 21 | Member 3 | 4 | `add RaceManager with countdown and vehicle updates` |
+| 22 | Member 3 | 5 | `add lap counting with checkpoints and the winner` |
+| 23 | Member 1 | 3 | `add GameLoop and TimeFormatter` |
+| 24 | Member 1 | 4 | `add SceneManager and RaceSetup` |
 | 25 | Member 1 | 5 | `add WinnerPopup with Restart and Back to Menu` |
 | 26 | Member 6 | 1 | `add HUD for both players` |
 | 27 | Member 6 | 2 | `add PlayerSetupPanel for choosing a vehicle` |
