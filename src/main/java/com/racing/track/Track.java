@@ -101,4 +101,36 @@ public class Track {
     public double getStartAngle() {
         return 0;
     }
+
+    // Member 4 - Commit 3: place obstacles, boosts and oil spills on the track
+    /** Every object on the road, stored as the base type TrackObject. */
+    private final List<TrackObject> trackObjects = createTrackObjects();
+
+    private static List<TrackObject> createTrackObjects() {
+        List<TrackObject> objects = new ArrayList<>();
+
+        // speed pads (last number = road direction in radians)
+        objects.add(new Boost(600, 170, 0));
+        objects.add(new Boost(920, 540, Math.PI / 2));
+        objects.add(new Boost(320, 680, Math.PI));
+
+        // obstacles
+        objects.add(new Cone(935, 330));
+        objects.add(new Cone(585, 580));
+        objects.add(new Cone(470, 445));
+        objects.add(new Rock(385, 560));
+        objects.add(new Rock(115, 645));
+        objects.add(new Barrel(760, 190));
+        objects.add(new Barrel(615, 505));
+
+        // oil spills (bonus)
+        objects.add(new OilSpill(690, 690));
+        objects.add(new OilSpill(95, 320));
+
+        return objects;
+    }
+
+    public List<TrackObject> getTrackObjects() {
+        return Collections.unmodifiableList(trackObjects);
+    }
 }
