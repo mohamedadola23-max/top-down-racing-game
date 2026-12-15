@@ -64,4 +64,41 @@ public class Track {
     public double getRoadWidth() {
         return roadWidth;
     }
+
+    // Member 4 - Commit 2: add checkpoints, finish line and start positions
+    private static final double GATE_THICKNESS = 16;
+    private static final double GATE_LENGTH = 100;
+
+    /**
+     * 5 invisible checkpoints, in the order they must be crossed.
+     * Each one is a thin rectangle across the road (a "gate").
+     */
+    private final List<Checkpoint> checkpoints = List.of(
+            new Checkpoint(0, 920, 430, GATE_LENGTH, GATE_THICKNESS),
+            new Checkpoint(1, 750, 680, GATE_THICKNESS, GATE_LENGTH),
+            new Checkpoint(2, 500, 430, GATE_THICKNESS, GATE_LENGTH),
+            new Checkpoint(3, 250, 680, GATE_THICKNESS, GATE_LENGTH),
+            new Checkpoint(4, 80, 430, GATE_LENGTH, GATE_THICKNESS));
+
+    private final Checkpoint finishLine = new Checkpoint(-1, 300, 170, GATE_THICKNESS, GATE_LENGTH);
+
+    /** A different start position for each player, behind the start line. */
+    private final List<Point2D> startPositions = List.of(new Point2D(250, 150), new Point2D(250, 191));
+
+    public List<Checkpoint> getCheckpoints() {
+        return checkpoints;
+    }
+
+    public Checkpoint getFinishLine() {
+        return finishLine;
+    }
+
+    public List<Point2D> getStartPositions() {
+        return startPositions;
+    }
+
+    /** Vehicles start facing right (angle 0). */
+    public double getStartAngle() {
+        return 0;
+    }
 }
