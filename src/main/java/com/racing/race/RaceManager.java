@@ -100,4 +100,52 @@ public class RaceManager {
     public Track getTrack() {
         return track;
     }
+
+    // Member 3 - Commit 5: add lap counting with checkpoints and the winner
+    private Player winner;
+
+    /** Called every frame by the race scene. */
+    public void update(double dt) {
+        switch (state) {
+            case COUNTDOWN -> updateCountdown(dt);
+            case RUNNING -> {
+                raceTime += dt;
+                updateVehicles(dt);
+                checkLaps();
+            }
+            case FINISHED -> updateVehicles(dt);
+        }
+    }
+
+    /**
+     * A lap only counts if the player crossed ALL checkpoints in order and THEN the finish line.
+     * Driving back and forth over the finish line does nothing,
+     * because the checkpoint index goes back to 0 after every lap.
+     */
+    private void checkLaps() {
+        List<Checkpoint> checkpoints = track.getCheckpoints();
+        for (Player player : players) {
+            if (player.isFinished()) {
+                continue;
+            }
+            Vehicle vehicle = player.getVehicle();
+            if (!player.hasPassedAllCheckpoints(checkpoints.size())) {
+                Checkpoint next = checkpoints.get(player.getCheckpointIndex());
+                if (CollisionDetector.intersects(vehicle, next)) {
+                    player.passCheckpoint(checkpoints.size());
+                }
+            } else if (CollisionDetector.intersects(vehicle, track.getFinishLine())) {
+                player.completeLap(raceTime, totalLaps);
+                if (player.isFinished() && winner == null) {
+                    winner = player;
+                    state = RaceState.FINISHED;
+                }
+            }
+        }
+    }
+
+    /** The first player who finished all laps, or null while the race is running. */
+    public Player getWinner() {
+        return winner;
+    }
 }
