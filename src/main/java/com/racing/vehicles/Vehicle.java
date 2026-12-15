@@ -321,4 +321,8 @@ public abstract class Vehicle extends GameObject {
     public boolean isRecentlyHit() {
         return hitCooldown > HIT_COOLDOWN - HIT_FLASH_TIME;
     }
+
+    // Member 2 - Commit 4: add SportsCar, Truck and Bike with VehicleType
+    /** Which kind of vehicle this is (used by the screens and the renderer). */
+    public abstract VehicleType getType();
 }
