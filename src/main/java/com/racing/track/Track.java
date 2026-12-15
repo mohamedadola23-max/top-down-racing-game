@@ -1,0 +1,67 @@
+package com.racing.track;
+
+import com.racing.core.GameConfig;
+import javafx.geometry.Point2D;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+// Member 4 - Commit 1: add Track with road shape and off-track detection
+/**
+ * The race track data (no drawing here; TrackRenderer draws it).
+ * The road is a closed loop built around a list of center points.
+ * Checkpoints, the finish line and all track objects are stored here,
+ * NOT inside the vehicle classes.
+ */
+public class Track {
+
+    /** Center line of the road, in driving order (clockwise). */
+    private static final double[][] CENTER_LINE = {
+            {150, 170}, {850, 170}, {920, 240}, {920, 610}, {850, 680},
+            {650, 680}, {600, 630}, {600, 480}, {540, 430}, {460, 430},
+            {400, 480}, {400, 630}, {350, 680}, {150, 680}, {80, 610},
+            {80, 240}
+    };
+    private final double roadWidth = GameConfig.ROAD_WIDTH;
+    private final List<Point2D> centerLine = new ArrayList<>();
+
+    public Track() {
+        for (double[] point : CENTER_LINE) {
+            centerLine.add(new Point2D(point[0], point[1]));
+        }
+    }
+
+    /** True on the gray road only. The curbs and the grass count as off the track. */
+    public boolean isOnTrack(double x, double y) {
+        return distanceToCenterLine(x, y) <= roadWidth / 2;
+    }
+
+    public double distanceToCenterLine(double x, double y) {
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < centerLine.size(); i++) {
+            Point2D a = centerLine.get(i);
+            Point2D b = centerLine.get((i + 1) % centerLine.size());
+            best = Math.min(best, distanceToSegment(x, y, a, b));
+        }
+        return best;
+    }
+
+    /** Shortest distance from a point to the line segment a-b. */
+    private static double distanceToSegment(double px, double py, Point2D a, Point2D b) {
+        double dx = b.getX() - a.getX();
+        double dy = b.getY() - a.getY();
+        double lengthSquared = dx * dx + dy * dy;
+        double t = ((px - a.getX()) * dx + (py - a.getY()) * dy) / lengthSquared;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (a.getX() + t * dx), py - (a.getY() + t * dy));
+    }
+
+    public List<Point2D> getCenterLine() {
+        return Collections.unmodifiableList(centerLine);
+    }
+
+    public double getRoadWidth() {
+        return roadWidth;
+    }
+}
