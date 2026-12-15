@@ -59,4 +59,159 @@ public abstract class Vehicle extends GameObject {
     public double getBrakePower() {
         return brakePower;
     }
+
+    // Member 2 - Commit 2: add driving physics with heading and steering
+    private static final double FRICTION = 140;
+    private static final double OFF_TRACK_FACTOR = 0.4;
+    private static final double REVERSE_FACTOR = 0.35;
+    private static final double SPEED_LIMIT_FACTOR = 1.6;
+    private static final double FULL_STEER_SPEED = 120;
+    private static final double MIN_STEER_FACTOR = 0.35;
+
+    /** Heading in radians: 0 = facing right, grows clockwise. */
+    private double angle;
+    private double speed;
+    private boolean accelerating;
+    private boolean braking;
+    private boolean turningLeft;
+    private boolean turningRight;
+    private boolean offTrack;
+
+    /**
+     * Gas, brake/reverse, friction and steering for one frame.
+     * Speed grows gradually (acceleration), it never jumps to the maximum.
+     * Higher handling = faster turning. Steering is inverted when reversing.
+     */
+    protected void applyControls(double dt, double topSpeed, double accel) {
+        if (accelerating) {
+            setSpeed(speed + accel * dt);
+        } else if (braking) {
+            setSpeed(speed - brakePower * dt);
+        } else {
+            setSpeed(moveTowardZero(speed, FRICTION * dt));
+        }
+
+        // faster than allowed (grass, boost ended...) -> slow down smoothly
+        if (speed > topSpeed) {
+            setSpeed(Math.max(topSpeed, speed - brakePower * dt));
+        }
+
+        double steerFactor = Math.min(1.0, Math.abs(speed) / FULL_STEER_SPEED);
+        if (accelerating || braking) {
+            steerFactor = Math.max(steerFactor, MIN_STEER_FACTOR);
+        }
+        double steer = handling * steerFactor * dt;
+        boolean goingBackward = speed < -1 || (speed <= 1 && braking && !accelerating);
+        if (goingBackward) {
+            steer = -steer;
+        }
+        if (turningLeft) {
+            setAngle(angle - steer);
+        }
+        if (turningRight) {
+            setAngle(angle + steer);
+        }
+    }
+
+    /** No pedals: friction slowly stops the vehicle. */
+    protected void slowDownNaturally(double dt) {
+        setSpeed(moveTowardZero(speed, FRICTION * dt));
+    }
+
+    /** Moves in the direction the vehicle is facing (cos and sin of the heading). */
+    protected void moveForward(double dt) {
+        setPosition(getX() + Math.cos(angle) * speed * dt,
+                getY() + Math.sin(angle) * speed * dt);
+    }
+
+    private static double moveTowardZero(double value, double amount) {
+        if (value > 0) {
+            return Math.max(0, value - amount);
+        }
+        return Math.min(0, value + amount);
+    }
+
+    /** Top speed right now: only 40% of the maximum on grass. */
+    protected double getBaseTopSpeed() {
+        return offTrack ? maxSpeed * OFF_TRACK_FACTOR : maxSpeed;
+    }
+
+    /** Controlled setter: the speed always stays between the reverse limit and a safe maximum. */
+    protected void setSpeed(double newSpeed) {
+        double min = -maxSpeed * REVERSE_FACTOR;
+        double max = maxSpeed * SPEED_LIMIT_FACTOR;
+        speed = Math.max(min, Math.min(max, newSpeed));
+    }
+
+    public double getSpeed() {
+        return speed;
+    }
+
+    public double getAngle() {
+        return angle;
+    }
+
+    /** Controlled setter: keeps the angle between -PI and PI. */
+    public void setAngle(double angle) {
+        this.angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+    }
+
+    /** Hitting a wall or the screen edge: bounce back a little. */
+    public void bounce() {
+        setSpeed(-speed * 0.3);
+    }
+
+    /**
+     * Touching the other player's vehicle. Only the vehicle that drives INTO
+     * the other one slows down (to the other one's speed). Driving side by side costs nothing.
+     */
+    public void bump(Vehicle other) {
+        double towardOther = Math.cos(angle) * (other.getX() - getX()) + Math.sin(angle) * (other.getY() - getY());
+        if (towardOther > 0 && speed > other.speed) {
+            setSpeed(other.speed * 0.9);
+        }
+    }
+
+    public double getCollisionRadius() {
+        return Math.max(getWidth(), getHeight()) * 0.4;
+    }
+
+    /** A square box that does not change when the vehicle rotates. */
+    @Override
+    public Bounds getBounds() {
+        double size = Math.max(getWidth(), getHeight()) * 0.7;
+        return new BoundingBox(getX() - size / 2, getY() - size / 2, size, size);
+    }
+
+    public void setAccelerating(boolean accelerating) {
+        this.accelerating = accelerating;
+    }
+
+    public void setBraking(boolean braking) {
+        this.braking = braking;
+    }
+
+    public void setTurningLeft(boolean turningLeft) {
+        this.turningLeft = turningLeft;
+    }
+
+    public void setTurningRight(boolean turningRight) {
+        this.turningRight = turningRight;
+    }
+
+    /** Lets go of every key (used during the countdown and after the race). */
+    public void releaseControls() {
+        accelerating = false;
+        braking = false;
+        turningLeft = false;
+        turningRight = false;
+    }
+
+    public boolean isOffTrack() {
+        return offTrack;
+    }
+
+    public void setOffTrack(boolean offTrack) {
+        this.offTrack = offTrack;
+    }
 }
