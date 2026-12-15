@@ -214,4 +214,111 @@ public abstract class Vehicle extends GameObject {
     public void setOffTrack(boolean offTrack) {
         this.offTrack = offTrack;
     }
+
+    // Member 2 - Commit 3: add boosts, oil, obstacle reactions and the update loop
+    private static final double BOOST_SPEED_FACTOR = 1.5;
+    private static final double BOOST_ACCEL_FACTOR = 2.0;
+    private static final double BOOST_KICK = 0.4;
+    private static final double HIT_COOLDOWN = 1.0;
+    private static final double HIT_FLASH_TIME = 0.4;
+    private static final double OIL_COOLDOWN = 1.5;
+
+    private double boostTimer;
+    private double controlLossTimer;
+    private double hitCooldown;
+    private double oilCooldown;
+
+    /** Moves the vehicle one frame. Called by the race for every vehicle. */
+    public void update(double dt) {
+        boostTimer = Math.max(0, boostTimer - dt);
+        controlLossTimer = Math.max(0, controlLossTimer - dt);
+        hitCooldown = Math.max(0, hitCooldown - dt);
+        oilCooldown = Math.max(0, oilCooldown - dt);
+
+        double topSpeed = getBaseTopSpeed();
+        double accel = acceleration;
+        if (isBoosting()) {
+            topSpeed *= BOOST_SPEED_FACTOR;
+            accel *= BOOST_ACCEL_FACTOR;
+        }
+
+        if (isOutOfControl()) {
+            // no steering and no pedals: keeps sliding in the same direction
+            slowDownNaturally(dt * 0.5);
+        } else {
+            applyControls(dt, topSpeed, accel);
+        }
+        moveForward(dt);
+    }
+
+    /**
+     * Speed pad: an instant push forward, then a higher top speed and
+     * acceleration for a few seconds. After that, the speed goes back to normal.
+     */
+    public void applyBoost(double seconds) {
+        if (seconds <= 0) {
+            return;
+        }
+        if (!isBoosting()) {
+            setSpeed(Math.max(speed, 0) + maxSpeed * BOOST_KICK);
+        }
+        boostTimer = Math.max(boostTimer, seconds);
+    }
+
+    /**
+     * Oil spill: no steering for a few seconds, the vehicle keeps sliding.
+     * After that, the vehicle cannot slip again for a short time,
+     * so it can always drive away from the oil (it never gets stuck on it).
+     */
+    public void applyOil(double seconds) {
+        if (seconds <= 0 || isOutOfControl() || oilCooldown > 0) {
+            return;
+        }
+        loseControl(seconds);
+        oilCooldown = seconds + OIL_COOLDOWN;
+    }
+
+    /**
+     * Called when the vehicle touches an obstacle. One hit per second at most,
+     * then the vehicle reacts in its own way (see onCollision in each subclass).
+     * @param severity 0..1, how hard the obstacle is
+     */
+    public final void hitObstacle(double severity) {
+        if (hitCooldown > 0) {
+            return;
+        }
+        hitCooldown = HIT_COOLDOWN;
+        onCollision(Math.max(0, Math.min(1, severity)));
+    }
+
+    /** Each vehicle type reacts differently to obstacles (polymorphism). */
+    public abstract void onCollision(double severity);
+
+    /** A short sentence that describes the vehicle's special behavior. */
+    public abstract String getSpecialEffect();
+
+    /** Removes a part of the current speed. 0.3 = loses 30% of its speed. */
+    protected void reduceSpeed(double fractionLost) {
+        double fraction = Math.max(0, Math.min(1, fractionLost));
+        setSpeed(speed * (1 - fraction));
+    }
+
+    protected void loseControl(double seconds) {
+        if (seconds > 0) {
+            controlLossTimer = Math.max(controlLossTimer, seconds);
+        }
+    }
+
+    public boolean isBoosting() {
+        return boostTimer > 0;
+    }
+
+    public boolean isOutOfControl() {
+        return controlLossTimer > 0;
+    }
+
+    /** True for a short moment right after hitting an obstacle (used to show a red flash). */
+    public boolean isRecentlyHit() {
+        return hitCooldown > HIT_COOLDOWN - HIT_FLASH_TIME;
+    }
 }
